@@ -1,5 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
-import { GoogleGenAI } from '@google/genai';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,10 +12,12 @@ const __dirname = path.dirname(__filename);
 // Initialize Supabase
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
-const supabase = (supabaseUrl && supabaseAnonKey) ? createClient(supabaseUrl, supabaseAnonKey) : null;
+let supabase=null;
+if(supabaseUrl&&supabaseAnonKey){try{const m=await import('@supabase/supabase-js');supabase=m.createClient(supabaseUrl,supabaseAnonKey);}catch(e){console.warn('Supabase package unavailable, demo mode.');}}
 
-// Initialize Google Gemini AI (@google/genai)
-const ai = new GoogleGenAI();
+// Optional Gemini: only loaded when GEMINI_API_KEY is set and package installed.
+let ai=null;
+if(process.env.GEMINI_API_KEY){try{const m=await import('@google/genai');ai=new m.GoogleGenAI();}catch(e){console.warn('Gemini package unavailable, demo replies enabled.');}}
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -38,6 +38,7 @@ app.use((req, res, next) => {
 // 🧠 Core AI Concierge Brain (Gemini 2.5 Flash)
 // ==========================================
 async function generateAiConciergeReply(userMessage, channelName) {
+    if(!ai)return "Thank you for your inquiry! Your message has been received, and our team will get back to you shortly.";
     try {
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
@@ -164,13 +165,13 @@ const handleTelegramUpdate = async (req, res) => {
 app.post(['/telegram-webhook', '/api/telegram-webhook', '/'], handleTelegramUpdate);
 
 // 5b. WhatsApp Webhook
-const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'garfield-secure-token-2026';
+const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || '';
 
 app.get(['/whatsapp-webhook', '/api/whatsapp-webhook'], (req, res) => {
     const mode = req.query['hub.mode'];
     const token = req.query['hub.verify_token'];
     const challenge = req.query['hub.challenge'];
-    if (mode === 'subscribe' && token === WHATSAPP_VERIFY_TOKEN) {
+    if (mode === 'subscribe' && WHATSAPP_VERIFY_TOKEN && token === WHATSAPP_VERIFY_TOKEN) {
         res.setHeader('Content-Type', 'text/plain');
         return res.status(200).send(String(challenge));
     }
@@ -260,8 +261,20 @@ app.post('/api/notion/sync', async (req, res) => {
     return res.json({ channel: 'Notion Workspace Widget', synced: false });
 });
 
+app.get('/api/health',(req,res)=>res.json({ok:true,mode:ai?'llm':'demo',supabase:Boolean(supabase)}));
+app.post('/api/leads',async(req,res)=>{
+  const {name='',email='',phone='',intent=''}=req.body||{};
+  if(String(name).trim().length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||String(intent).trim().length<3)
+    return res.status(400).json({ok:false,error:'Name, valid email, and intent are required.'});
+  const lead={name:String(name).trim(),email:String(email).trim(),phone:String(phone).trim(),notes:String(intent).trim(),channel_source:'web_receptionist'};
+  let synced=false;
+  if(supabase){const {error}=await supabase.from('leads').insert([lead]);synced=!error;}
+  if(process.env.SALES_ALERT_WEBHOOK_URL){try{await fetch(process.env.SALES_ALERT_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'new_lead',lead})});}catch(e){}}
+  return res.status(202).json({ok:true,synced,mode:supabase?'supabase':'demo'});
+});
+
 // ==========================================
-// 📁 Static Files & Multi-page Hosting
+// Static Files & Multi-page Hosting
 // ==========================================
 const publicDir = fs.existsSync(path.join(__dirname, 'public')) 
     ? path.join(__dirname, 'public') 

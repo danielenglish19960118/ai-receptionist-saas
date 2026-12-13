@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garfield AI Receptionist & Lead Capture Engine</title>
+<style>
+:root{--ink:#17203a;--accent:#f59e0b;--bg:#fff8ec;--card:#fff;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:56px 6vw 28px}h1{font-size:clamp(32px,5vw,58px);margin:0 0 12px}.tag{color:var(--muted);font-size:19px;max-width:760px}
+.badge{display:inline-block;background:#17203a;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700}
+main{padding:12px 6vw 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid #eadfc8;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(23,32,58,.07)}
+.chat{height:320px;overflow:auto;border:1px solid #eee;border-radius:14px;padding:12px;background:#fffdf7}
+.msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:88%}.bot{background:#fff1d6}.user{background:#17203a;color:#fff;margin-left:auto}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;margin:5px 0 10px;font:inherit}
+button{background:var(--accent);border:0;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer}
+button.secondary{background:#17203a;color:#fff}.row{display:flex;gap:10px}.row>*{flex:1}.muted{color:var(--muted)}.err{color:#b42318;min-height:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.tabs button{background:#fff;border:1px solid #d0d5dd}.tabs button.on{background:#17203a;color:#fff}.stat{font-size:34px;font-weight:900}
+</style></head><body>
+<header><span class="badge">Demo mode - works offline</span><h1 id="bizName">Garfield AI Receptionist</h1>
+<p class="tag" id="tagline"></p><p class="muted" id="hoursLine"></p></header>
+<main>
+<section class="card"><h2>Talk to the receptionist</h2><div class="chat" id="chat" aria-live="polite"></div>
+<div class="row"><input id="chatInput" placeholder="Ask about hours, pricing, or booking..."><button id="sendBtn">Send</button></div>
+<p class="muted">Try: "What are your hours?" / "I want to book" / "Talk to a human"</p></section>
+
+<section class="card"><h2>Book & leave your details</h2>
+<form id="leadForm"><label>Name<input name="name" autocomplete="name"></label>
+<label>Email<input name="email" type="email" autocomplete="email"></label>
+<label>Phone (optional)<input name="phone" autocomplete="tel"></label>
+<label>What do you need?<textarea name="intent" rows="2"></textarea></label>
+<label>Service<select name="service" id="serviceSel"></select></label>
+<div class="row"><label>Date<input name="date" type="date"></label><label>Time<input name="time" type="time"></label></div>
+<p class="err" id="formErr"></p><button type="submit">Book appointment</button>
+<button type="button" class="secondary" id="leadOnlyBtn">Just send my details</button></form></section>
+
+<section class="card" style="grid-column:1/-1"><h2>Client dashboard</h2>
+<div class="row" id="stats"></div>
+<div class="tabs row"><button data-tab="leads" class="on">Leads</button><button data-tab="bookings">Bookings</button><button data-tab="conversations">Conversations</button><button data-tab="settings">Settings</button></div>
+<div id="tabBody"></div>
+<p><button id="csvBtn" class="secondary">Export leads CSV</button> <button id="seedBtn">Load sample data</button> <button id="clearBtn">Clear demo data</button></p>
+</section>
+</main>
+<script type="module" src="/js/receptionist-app.js"></script>
+</body></html>

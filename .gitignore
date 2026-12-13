@@ -1,11 +1,7 @@
-# 環境變數
 .env
 .env.*
-
-# Vercel 與 IDE
+!.env.example
+node_modules/
 .vercel/
 .vscode/
-
-# 依賴套件
-node_modules/
 n8n.json

@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import {validateLead,validateBooking,matchIntent,replyFor,leadsToCsv,analytics,escapeHtml} from '../public/js/receptionist-core.js';
+assert.equal(validateLead({name:'Ada Lovelace',email:'ada@example.com',phone:'+1 555 010 2030',intent:'Book a visit'}).ok,true);
+assert.equal(validateLead({name:'A',email:'nope',intent:''}).ok,false);
+const future=new Date(Date.now()+86400000);
+assert.equal(validateBooking({service:'Free consultation',date:future.toISOString().slice(0,10),time:'10:00'}).ok,true);
+assert.equal(validateBooking({service:'Free consultation',date:'2020-01-01',time:'10:00'}).ok,false);
+assert.equal(validateBooking({service:'Nope',date:future.toISOString().slice(0,10),time:'10:00'}).ok,false);
+assert.equal(matchIntent('What are your hours?').intent,'hours');
+assert.equal(matchIntent('I want to book an appointment').intent,'booking');
+assert.equal(matchIntent('Can I talk to a human?').intent,'handoff');
+assert.match(replyFor('how much does it cost?').text,/quote|Pricing/i);
+const csv=leadsToCsv([{id:'1',createdAt:'2026-01-01',name:'Ada "A"',email:'a@b.co',phone:'',intent:'Hi, there',status:'new',source:'web'}]);
+assert.match(csv,/"Ada ""A""/);assert.match(csv,/"Hi, there"/);
+assert.equal(analytics([{status:'new'}],[{}],[{},{}]).conversionRate,50);
+assert.equal(escapeHtml('<script>'),'&lt;script&gt;');
+console.log('All receptionist tests passed.');
