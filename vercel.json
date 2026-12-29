@@ -1,25 +1,21 @@
 {
   "version": 2,
+  "cleanUrls": false,
+  "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/telegram-webhook",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/api/telegram-webhook",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/whatsapp-webhook",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/api/whatsapp-webhook",
-      "destination": "/api/index"
-    },
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/telegram-webhook", "destination": "/api/index" },
+    { "source": "/whatsapp-webhook", "destination": "/api/index" },
+    { "source": "/extension/lead", "destination": "/api/index" },
+    { "source": "/auto-mine", "destination": "/api/index" }
+  ],
+  "headers": [
     {
       "source": "/(.*)",
-      "destination": "/api/index"
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
     }
   ]
 }

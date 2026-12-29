@@ -10,7 +10,7 @@
     "start": "node server.js",
     "build": "echo Building Garfield AI Executive static and serverless assets...",
     "lint": "echo No lint errors detected.",
-    "test": "node tests/receptionist.test.mjs"
+    "test": "node tests/receptionist.test.mjs && node tests/site-consistency.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
