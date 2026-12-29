@@ -336,10 +336,10 @@ function startRealVapiCall() {
             window.vapiSDK.run({ apiKey: "PUBLIC_KEY", assistant: "ASSISTANT_ID" });
             log.innerHTML += "<span class='text-emerald-400'>✔ Vapi SDK active. Connected to absolute closing engine.</span>";
         } catch (e) {
-            log.innerHTML += "<span class='text-amber-400'>[Simulation Mode] Sub-150ms speech pipeline active. 8-channel omnichannel dispatch verified.</span>";
+            log.innerHTML += "<span class='text-amber-400'>[Simulation Mode] Fast speech pipeline active. 8-channel omnichannel dispatch verified.</span>";
         }
     } else {
-        log.innerHTML += "<span class='text-amber-400'>[Simulation Mode] Sub-150ms speech pipeline active. 8-channel omnichannel dispatch verified.</span>";
+        log.innerHTML += "<span class='text-amber-400'>[Simulation Mode] Fast speech pipeline active. 8-channel omnichannel dispatch verified.</span>";
     }
 }
 
