@@ -11,6 +11,9 @@ for (const page of pages) {
   const html = fs.readFileSync(new URL(page, publicDir), 'utf8');
   assert.match(html, /href="\/site-shell\.css"/, `${page} missing shared CSS`);
   assert.match(html, /src="\/site-shell\.js" defer/, `${page} missing shared JS`);
+  assert.equal((html.match(/class="garfield-shell-header"/g)||[]).length,1,`${page} shared header count`);
+  assert.equal((html.match(/class="garfield-shell-footer"/g)||[]).length,1,`${page} shared footer count`);
+  assert.match(html,/aria-label="Primary"/,`${page} missing primary nav`);
   assert.match(html, /<meta name="description" content="[^"]+">/, `${page} missing description`);
   assert.match(html, /<link rel="canonical" href="https:\/\/ai-receptionist-saas-ivory\.vercel\.app\//, `${page} missing canonical`);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
