@@ -6,7 +6,8 @@ export default async function handler(req, res) {
   const data = await r.json().catch(() => ({ ok: false }));
   if (!data.ok) return res.status(400).send('Slack OAuth failed: ' + (data.error || 'unknown'));
   if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await fetch(`${process.env.SUPABASE_URL}/rest/v1/slack_installations`, { method: 'POST', headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ team_id: data.team && data.team.id, team_name: data.team && data.team.name, access_token: data.access_token, bot_user_id: data.bot_user_id, scope: data.scope, authed_user_id: data.authed_user && data.authed_user.id }) }).catch(() => {});
+    const s = await fetch(`${process.env.SUPABASE_URL}/rest/v1/slack_installations`, { method: 'POST', headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ team_id: data.team && data.team.id, team_name: data.team && data.team.name, bot_token: data.access_token, bot_user_id: data.bot_user_id, scope: data.scope }) }).catch(() => null);
+    if (!s || !s.ok) console.error('installation store failed', s && s.status);
   }
   return res.status(200).send('Garfield installed. You can close this tab and DM Garfield in Slack.');
 }
