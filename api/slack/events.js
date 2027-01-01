@@ -3,10 +3,10 @@ export const config = { api: { bodyParser: false } };
 async function botToken(teamId) {
   if (process.env.SLACK_BOT_TOKEN) return process.env.SLACK_BOT_TOKEN;
   if (!teamId || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/slack_installations?team_id=eq.${encodeURIComponent(teamId)}&select=access_token&limit=1`, { headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } }).catch(() => null);
+  const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/slack_installations?team_id=eq.${encodeURIComponent(teamId)}&select=bot_token&limit=1`, { headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } }).catch(() => null);
   if (!r || !r.ok) { console.error('token lookup failed', r && r.status); return null; }
   const rows = await r.json().catch(() => []);
-  return rows[0] && rows[0].access_token;
+  return rows[0] && rows[0].bot_token;
 }
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
